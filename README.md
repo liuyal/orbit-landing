@@ -36,4 +36,4 @@ Upstreams are resolved per request, so the portal starts even if a stack is down
 ## Certificates
 
 A self-signed certificate is generated on first start. To use your own, mount a folder containing `nginx.crt` and `nginx.key`
-at `/etc/nginx/ssl` (see the commented volume in `docker-compose.yml`).
+at `/etc/nginx/ssl` (see the commented volume in `docker/docker-compose.yml`).
