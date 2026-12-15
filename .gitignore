@@ -1,2 +1,9 @@
-ssl/
+__pycache__
+.pytest_cache/
+.vscode/
+.idea/
+**/ssl
+**/tmp
 .env
+**/.env
+**/env
