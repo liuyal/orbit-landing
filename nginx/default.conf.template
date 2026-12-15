@@ -1,0 +1,83 @@
+# Rendered by the nginx image entrypoint (envsubst only replaces the ${...} variables defined in the Dockerfile/compose).
+
+# HTTP -> HTTPS
+server {
+    listen 80;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name _;
+
+    # Redirects such as /orbit -> /orbit/ stay relative so the internal host/port never leaks
+    absolute_redirect off;
+
+    ssl_certificate     /etc/nginx/ssl/nginx.crt;
+    ssl_certificate_key /etc/nginx/ssl/nginx.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    # Docker's embedded DNS. Upstreams are resolved per request through variables,
+    # so the portal still boots when one of the stacks is down (that app returns 502).
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml text/javascript application/javascript application/json application/xml+rss;
+
+    set $orbit_frontend   "${ORBIT_FRONTEND_UPSTREAM}";
+    set $orbit_backend    "${ORBIT_BACKEND_UPSTREAM}";
+    set $runners_frontend "${RUNNERS_FRONTEND_UPSTREAM}";
+    set $runners_backend  "${RUNNERS_BACKEND_UPSTREAM}";
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_redirect off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 'ok';
+    }
+
+    # Landing page (static)
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+        try_files $uri $uri/ =404;
+    }
+
+    # Orbit test management frontend (built with --base-href /orbit/)
+    location = /orbit { return 301 /orbit/; }
+    location /orbit/ {
+        proxy_pass $orbit_frontend;
+    }
+
+    # Runners frontend (built with --base-href /runners/)
+    location = /runners { return 301 /runners/; }
+    location /runners/ {
+        proxy_pass $runners_frontend;
+    }
+
+    # APIs. nginx picks the longest matching prefix, so the runners API wins over /api/v1/.
+    location /api/v1/runners/ {
+        proxy_pass $runners_backend;
+    }
+
+    location /api/v1/ {
+        proxy_pass $orbit_backend;
+    }
+
+    # Legacy /api/<path> -> /api/v1/<path>
+    location /api/ {
+        rewrite ^/api/(.*)$ /api/v1/$1 break;
+        proxy_pass $orbit_backend;
+    }
+}
