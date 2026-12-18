@@ -1,23 +1,22 @@
 services:
 
-  landing-app:
+  landing:
     build:
       context: ..
       dockerfile: docker/dockerfile
-    image: landing-app:latest
-    container_name: landing-app
+    image: landing:latest
+    container_name: landing
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     environment:
-      - ORBIT_FRONTEND_UPSTREAM=http://tm-frontend-app:80
-      - ORBIT_BACKEND_UPSTREAM=http://tm-backend-app:5000
-      - RUNNERS_FRONTEND_UPSTREAM=http://runners-frontend:80
-      - RUNNERS_BACKEND_UPSTREAM=http://runners-backend:5000
-    # Optional: mount your own certificate (nginx.crt / nginx.key) instead of the generated one
-    # volumes:
-    #   - ./ssl:/etc/nginx/ssl:ro
+      - ORBIT_FRONTEND_UPSTREAM=http://tm-frontend:80
+      - ORBIT_BACKEND_UPSTREAM=http://tm-backend:5000
+      - RUNNERS_FRONTEND_UPSTREAM=http://runner-frontend:80
+      - RUNNERS_BACKEND_UPSTREAM=http://runner-backend:5000
+    volumes:
+      - ./ssl:/etc/nginx/ssl:ro
     networks:
       - orbit-net
 
