@@ -10,8 +10,8 @@ Front door for the ORBIT stacks. One nginx container that:
 |--------------------|--------------------------------|-----------------------------|
 | `/`                | static landing page            |                             |
 | `/orbit/`          | `http://frontend-app:80`       | `ORBIT_FRONTEND_UPSTREAM`   |
-| `/runners/`        | `http://runners-frontend:80`   | `RUNNERS_FRONTEND_UPSTREAM` |
-| `/api/v1/runners/` | `http://runners-backend:5000`  | `RUNNERS_BACKEND_UPSTREAM`  |
+| `/runner/`        | `http://runners-frontend:80`   | `RUNNERS_FRONTEND_UPSTREAM` |
+| `/api/v1/runner/` | `http://runners-backend:5000`  | `RUNNERS_BACKEND_UPSTREAM`  |
 | `/api/v1/`, `/api/`| `http://backend-app:5000`      | `ORBIT_BACKEND_UPSTREAM`    |
 | `/healthz`         | portal health check            |                             |
 
@@ -29,9 +29,9 @@ Upstreams are resolved per request, so the portal starts even if a stack is down
 
 ## Requirements for the proxied apps
 
-- Angular apps are built with `--base-href /orbit/` and `--base-href /runners/` and serve their files under that prefix
-  (SPA fallback to `/orbit/index.html` / `/runners/index.html`). The portal forwards the full original path unchanged.
-- The runners API must be served under `/api/v1/runners/`.
+- Angular apps are built with `--base-href /orbit/` and `--base-href /runner/` and serve their files under that prefix
+  (SPA fallback to `/orbit/index.html` / `/runner/index.html`). The portal forwards the full original path unchanged.
+- The runners API must be served under `/api/v1/runner/`.
 
 ## Certificates
 
